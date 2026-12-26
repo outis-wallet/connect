@@ -9,7 +9,7 @@ it("rejects a tiny structured-clone DAG exceeding the JSON size budget without e
     let x = 0;
     for (let i = 0; i < 29; i++) x = { a: x, b: x };
     const request = structuredClone({
-      outis: "sessions", v: 1, kind: "request", id: "ab".repeat(16),
+      outis: "connect", v: 1, kind: "request", id: "ab".repeat(16),
       method: "signTypedData", chainId: "0x1", account: null,
       typedData: { types: {}, primaryType: "X", domain: {}, message: { x } }
     });

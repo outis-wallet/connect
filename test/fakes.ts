@@ -56,9 +56,9 @@ export function fakePage({ blocked = false as boolean | "closed" } = {}) {
     deliver,
     /** The last window opened. */
     popup: () => popups.at(-1)!,
-    ready: (popup: FakePopup) => deliver(popup, SIGN_ORIGIN, { outis: "sessions", v: 1, kind: "ready" }),
-    answer: (popup: FakePopup, id: string, result: unknown) => deliver(popup, SIGN_ORIGIN, { outis: "sessions", v: 1, kind: "response", id, result }),
-    fail: (popup: FakePopup, id: string, error: unknown) => deliver(popup, SIGN_ORIGIN, { outis: "sessions", v: 1, kind: "response", id, error }),
+    ready: (popup: FakePopup) => deliver(popup, SIGN_ORIGIN, { outis: "connect", v: 1, kind: "ready" }),
+    answer: (popup: FakePopup, id: string, result: unknown) => deliver(popup, SIGN_ORIGIN, { outis: "connect", v: 1, kind: "response", id, result }),
+    fail: (popup: FakePopup, id: string, error: unknown) => deliver(popup, SIGN_ORIGIN, { outis: "connect", v: 1, kind: "response", id, error }),
   };
 }
 

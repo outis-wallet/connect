@@ -13,7 +13,7 @@ import { ALICE, BOB, DELEGATION, SEPOLIA, fakePage, settle, track } from "./fake
 const PRIME = 2n ** 251n + 17n * 2n ** 192n + 1n;
 const hex = (n: bigint) => `0x${n.toString(16)}`;
 const ID = "ab".repeat(16);
-const request = { outis: "sessions", v: 1, kind: "request", id: ID, method: "deploymentData", chainId: SEPOLIA };
+const request = { outis: "connect", v: 1, kind: "request", id: ID, method: "deploymentData", chainId: SEPOLIA };
 /** An Outis account's deployment data: its class, salt 0, and the constructor's calldata (a Stark key as owner, no guardian). */
 const data = (address = ALICE) => ({ address, class_hash: "0x1234abcd", salt: "0x0", calldata: ["0x0", "0x77", "0x1"], version: 1 });
 
@@ -288,8 +288,8 @@ describe("SignWindow.deploymentData", () => {
     const popup = page.popup();
     page.ready(popup);
     const { id } = popup.requests()[0]!;
-    page.deliver({}, SIGN_ORIGIN, { outis: "sessions", v: 1, kind: "response", id, result: data(BOB) });
-    page.deliver(popup, "https://account.outis.xyz.evil.example", { outis: "sessions", v: 1, kind: "response", id, result: data(BOB) });
+    page.deliver({}, SIGN_ORIGIN, { outis: "connect", v: 1, kind: "response", id, result: data(BOB) });
+    page.deliver(popup, "https://account.outis.xyz.evil.example", { outis: "connect", v: 1, kind: "response", id, result: data(BOB) });
     page.answer(popup, "f".repeat(32), data(BOB));
     await settle();
     expect(asked.settled).toBe(false);
@@ -326,7 +326,7 @@ describe("wallet_deploymentData through the window", () => {
     const asked = ask();
     expect(page.popups).toHaveLength(1);
     const sent = popup.requests().at(-1)!;
-    expect(sent).toEqual({ outis: "sessions", v: 1, kind: "request", id: sent.id, method: "deploymentData", chainId: SEPOLIA });
+    expect(sent).toEqual({ outis: "connect", v: 1, kind: "request", id: sent.id, method: "deploymentData", chainId: SEPOLIA });
     page.answer(popup, sent.id, data());
     await settle();
     expect(asked.value).toEqual({ address: ALICE, class_hash: "0x1234abcd", salt: "0x0", calldata: ["0x0", "0x77", "0x1"], version: 1 });

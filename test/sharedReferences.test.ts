@@ -7,7 +7,7 @@ import { ALICE, DELEGATION, SEPOLIA } from "./fakes";
 // with a cycle of fan-out 2, 2^32 steps) before being refused, and a listed site, or a script on it,
 // could hang the user's sign window. The walk visits each object once, within a size budget.
 
-const sign = (typedData: unknown) => ({ outis: "sessions", v: 1, kind: "request", id: "ab".repeat(16), method: "signTypedData", chainId: SEPOLIA, account: ALICE, typedData });
+const sign = (typedData: unknown) => ({ outis: "connect", v: 1, kind: "request", id: "ab".repeat(16), method: "signTypedData", chainId: SEPOLIA, account: ALICE, typedData });
 
 /** `levels` objects, each holding the next one twice: 2^levels leaves to JSON, `levels` objects in memory. */
 function dag(levels: number): unknown {

@@ -1,13 +1,13 @@
 {
-  "name": "@outis/sessions",
-  "version": "0.3.1",
+  "name": "@outis/connect",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Sign in with Outis and sign actions off-chain: the extension where it is installed, the account.outis.xyz window otherwise.",
+  "description": "Outis Connect lets sites request sign-in and off-chain signatures through the Outis extension or account.outis.xyz.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/outis-wallet/sessions.git"
+    "url": "git+https://github.com/outis-wallet/connect.git"
   },
   "exports": {
     ".": {

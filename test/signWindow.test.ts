@@ -32,7 +32,7 @@ describe("SignWindow", () => {
     const popup = page.popup();
     page.ready(popup);
     expect(popup.posted).toEqual([
-      { message: { outis: "sessions", v: 1, kind: "request", id: "0".repeat(32), method: "connect", chainId: SEPOLIA }, target: SIGN_ORIGIN },
+      { message: { outis: "connect", v: 1, kind: "request", id: "0".repeat(32), method: "connect", chainId: SEPOLIA }, target: SIGN_ORIGIN },
     ]);
     page.answer(popup, "0".repeat(32), { address: ALICE });
     await settle();
@@ -210,7 +210,7 @@ describe("SignWindow", () => {
     const popup = page.popup();
     page.ready(popup);
     const [sign, connect] = popup.requests();
-    const response = { outis: "sessions", v: 1, kind: "response", id: sign!.id, result: { address: BOB, signature: ["0x66"] } };
+    const response = { outis: "connect", v: 1, kind: "response", id: sign!.id, result: { address: BOB, signature: ["0x66"] } };
     page.deliver({}, SIGN_ORIGIN, response); // another window at the sign origin
     page.deliver(null, SIGN_ORIGIN, response);
     page.deliver(popup, "https://account.outis.xyz.evil.example", response);
@@ -294,11 +294,11 @@ describe("SignWindow", () => {
         let counts = false;
         for (const e of events) {
           const id = e.id === "own" ? own : e.id;
-          const data = { ...e.extra, outis: "sessions", v: 1, kind: "response", id, ...e.body };
+          const data = { ...e.extra, outis: "connect", v: 1, kind: "response", id, ...e.body };
           page.deliver(e.source === "popup" ? popup : e.source === "other" ? {} : null, e.origin, data);
           // What may settle it: an answer (readable or not) from its own window, at the sign origin, for
           // its id. Anything else must not.
-          const answer = data.outis === "sessions" && data.v === 1 && data.kind === "response";
+          const answer = data.outis === "connect" && data.v === 1 && data.kind === "response";
           if (e.source === "popup" && e.origin === SIGN_ORIGIN && data.id === own && answer) counts = true;
         }
         await settle();

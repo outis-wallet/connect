@@ -1,9 +1,9 @@
-# @outis/sessions
+# Outis Connect (`@outis/connect`)
 
 Let users sign in to your app with Outis, and sign what they do there, whether or not they have the
 extension.
 
-`outisWallet()` gives your site one standard Starknet wallet object:
+`outisWallet(options: ConnectOptions)` returns a `ConnectWallet`, a standard Starknet wallet object.
 
 - **With the Outis extension installed,** it is the extension: the full wallet, with its reviews and
   transactions.
@@ -35,13 +35,19 @@ the referee is unavailable rather than leaving players to dispute.
 ## Install
 
 ```sh
-npm install github:outis-wallet/sessions#v0.3.1
+npm install github:outis-wallet/connect#v0.4.0
 ```
+
+Use the matching Connect window at `account.outis.xyz`. The two sides use the `connect` message
+namespace. An email sign-in derives a dedicated Connect account from the wallet seed using
+`outis/connect/v1/SN_MAIN`. This changes the address for the same seed. The site and window
+start with fresh storage under `outis-connect:`, so users sign in and approve requests again.
+The extension continues to use its own accounts. Connect does not create onchain sessions.
 
 ## Quick start
 
 ```ts
-import { outisWallet } from "@outis/sessions";
+import { outisWallet } from "@outis/connect";
 
 // Once, at module level: the wallet listens for its window's messages.
 const outis = outisWallet({ chainId: "0x534e5f5345504f4c4941" }); // SN_SEPOLIA
@@ -104,7 +110,7 @@ sends no transactions. Your app deploys it, once, from an account of its own, be
 signature a contract has to check. `wallet_deploymentData` says how:
 
 ```ts
-import { OUTIS_ACCOUNT_CLASS_HASH } from "@outis/sessions";
+import { OUTIS_ACCOUNT_CLASS_HASH } from "@outis/connect";
 import { hash } from "starknet";
 
 const [address] = (await outis.request({ type: "wallet_requestAccounts" })) as string[];
@@ -247,11 +253,12 @@ The window is a page on `account.outis.xyz` that your site opens with `window.op
   the user the request in words built from the parsed message, and signs that message rebuilt from
   its own list of types, so what is signed is what was shown.
 
-The messages, for anyone checking them:
+The SDK exports `WindowRequest` for requests and `WindowMessage` for replies. Each carries
+`outis: "connect"` and `v: 1`.
 
 | From | Message |
 |---|---|
-| Window | `{ outis: "sessions", v: 1, kind: "ready" }`, once loaded, and again after a reload: the site then sends its open requests again. |
+| Window | `{ outis: "connect", v: 1, kind: "ready" }`, once loaded, and again after a reload: the site then sends its open requests again. |
 | Site | `{ outis, v, kind: "request", id, method: "connect", chainId }` |
 | Site | `{ outis, v, kind: "request", id, method: "signTypedData", chainId, account, typedData }` |
 | Site | `{ outis, v, kind: "request", id, method: "deploymentData", chainId }` |

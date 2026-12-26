@@ -9,7 +9,7 @@ import { SignWindow } from "./signWindow.js";
 // and its transactions. Otherwise the account.outis.xyz window stands behind it, and that signs messages
 // only: the kinds its list holds for the site, never a transaction. Moving funds needs the extension.
 // It also says how its account is deployed (`wallet_deploymentData`), for the site that pays that.
-export const SESSIONS_VERSION = "0.3.1";
+export const CONNECT_VERSION = "0.4.0";
 /** The extension's object, where it puts it: `window.starknet_outis`. */
 export const EXTENSION_GLOBAL = "starknet_outis";
 /** The wallet API versions the window answers for (signing and deployment data only), and the node spec versions. */
@@ -49,7 +49,7 @@ export function outisWallet(options) {
     const extension = options.extension === false ? undefined : findExtension();
     return extension ? extensionWallet(extension) : windowWallet(options);
 }
-/** The extension's object, as a SessionWallet: everything goes to the extension. */
+/** The extension's object, as a ConnectWallet: everything goes to the extension. */
 export function extensionWallet(injected) {
     return {
         id: injected.id,
@@ -74,7 +74,7 @@ export function windowWallet(options) {
     const signOrigin = new URL(options.signOrigin ?? SIGN_ORIGIN).origin;
     const signWindow = new SignWindow({ signOrigin, chainId, holdMs: options.holdMs ?? 30_000, dataHoldMs: options.dataHoldMs }, options.env);
     const storage = options.storage === undefined ? pageStorage() : options.storage;
-    const key = `outis-sessions:${signOrigin}:${chainId}:account`;
+    const key = `outis-connect:${signOrigin}:${chainId}:account`;
     const handlers = { accountsChanged: new Set(), networkChanged: new Set() };
     const emit = (event, ...args) => {
         for (const handler of handlers[event]) {
@@ -227,7 +227,7 @@ export function windowWallet(options) {
     return {
         id: "outis",
         name: "Outis",
-        version: SESSIONS_VERSION,
+        version: CONNECT_VERSION,
         icon: ICON,
         kind: "window",
         async request(call) {

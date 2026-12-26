@@ -1,5 +1,5 @@
 import { WalletRequestError } from "./errors.js";
-import { WINDOW_SIZE, PROTOCOL_VERSION, connectResultOf, deploymentResultOf, parseRequest, parseWindowMessage, responseIdOf, signResultOf, walletError, windowUrl, } from "./protocol.js";
+import { WINDOW_SIZE, PROTOCOL_NAME, PROTOCOL_VERSION, connectResultOf, deploymentResultOf, parseRequest, parseWindowMessage, responseIdOf, signResultOf, walletError, windowUrl, } from "./protocol.js";
 /** The position of a `width` × `height` window centred over `over`, never above its top. */
 export function centredOver(over, width, height) {
     return { left: Math.round(over.left + (over.width - width) / 2), top: Math.round(over.top + Math.max(0, (over.height - height) / 2)) };
@@ -118,7 +118,7 @@ export class SignWindow {
     }
     #request(fields, after, read, withinMs) {
         const env = this.#environment();
-        const request = parseRequest({ outis: "sessions", v: PROTOCOL_VERSION, kind: "request", id: env.randomId(), chainId: this.#options.chainId, ...fields });
+        const request = parseRequest({ outis: PROTOCOL_NAME, v: PROTOCOL_VERSION, kind: "request", id: env.randomId(), chainId: this.#options.chainId, ...fields });
         if (!request || this.#pending.has(request.id)) {
             return Promise.reject(new WalletRequestError(walletError("INVALID_REQUEST_PAYLOAD", "Outis can't send this request to its window")));
         }

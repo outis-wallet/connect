@@ -1,3 +1,4 @@
+// v0.1.0 parser adapted to the Connect envelope to simulate a window without deploymentData.
 // The messages between a site and the sign.outis.xyz window (README.md, "How it works"). The
 // site opens the window; the window announces itself (`ready`) to the page that opened it; the site
 // sends requests; the window answers each once. Both sides parse with the functions below, so a
@@ -8,7 +9,7 @@
 // browser), answers only to that origin, and signs only the kinds of message listed for it. The SDK
 // accepts an answer only from the window it opened, at the sign origin, for an id it is waiting on.
 
-/** Where the window lives. A local page in development is named in `SessionOptions.signOrigin`. */
+/** Where the window lives. A local page in development is named in `ConnectOptions.signOrigin`. */
 export const SIGN_ORIGIN = "https://sign.outis.xyz";
 export const PROTOCOL_VERSION = 1;
 /** The size of the window, in CSS pixels. */
@@ -33,7 +34,7 @@ export type TypedDataJson = {
   message: Record<string, unknown>;
 };
 
-type Envelope = { outis: "sessions"; v: typeof PROTOCOL_VERSION };
+type Envelope = { outis: "connect"; v: typeof PROTOCOL_VERSION };
 
 export type ConnectRequest = Envelope & { kind: "request"; id: string; method: "connect"; chainId: string };
 export type SignRequest = Envelope & {
@@ -46,7 +47,7 @@ export type SignRequest = Envelope & {
   typedData: TypedDataJson;
 };
 /** Site → window. */
-export type SessionRequest = ConnectRequest | SignRequest;
+export type WindowRequest = ConnectRequest | SignRequest;
 
 export type ConnectResult = { address: string };
 export type SignResult = { address: string; signature: string[] };
@@ -179,10 +180,10 @@ export function typedDataOf(value: unknown): TypedDataJson | undefined {
 }
 
 const isEnvelope = (value: unknown): value is Record<string, unknown> =>
-  isRecord(value) && value.outis === "sessions" && value.v === PROTOCOL_VERSION;
+  isRecord(value) && value.outis === "connect" && value.v === PROTOCOL_VERSION;
 
 /** A request, as the window reads one from the site (and the SDK checks one before sending), or null. */
-export function parseRequest(value: unknown): SessionRequest | null {
+export function parseRequest(value: unknown): WindowRequest | null {
   if (!isEnvelope(value) || value.kind !== "request" || !isId(value.id)) return null;
   if (!isChainId(value.chainId)) return null;
   if (value.method === "connect") {
@@ -215,7 +216,7 @@ export function parseWindowMessage(value: unknown): WindowMessage | null {
   if (hasKeys(value, ["outis", "v", "kind", "id", "result"])) return value as WindowMessage;
   if (!hasKeys(value, ["outis", "v", "kind", "id", "error"])) return null;
   const error = errorOf(value.error);
-  return error ? { outis: "sessions", v: PROTOCOL_VERSION, kind: "response", id: value.id, error } : null;
+  return error ? { outis: "connect", v: PROTOCOL_VERSION, kind: "response", id: value.id, error } : null;
 }
 
 /** The id a message names as an answer, where it reads as one (envelope, kind, id) whatever else it holds. */

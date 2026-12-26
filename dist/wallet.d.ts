@@ -1,5 +1,5 @@
 import { type Env } from "./signWindow.js";
-export declare const SESSIONS_VERSION = "0.3.1";
+export declare const CONNECT_VERSION = "0.4.0";
 /** The extension's object, where it puts it: `window.starknet_outis`. */
 export declare const EXTENSION_GLOBAL = "starknet_outis";
 export type WalletEvent = "accountsChanged" | "networkChanged";
@@ -20,7 +20,7 @@ export type StarknetWallet = {
     on(event: WalletEvent, handler: Handler): void;
     off(event: WalletEvent, handler: Handler): void;
 };
-export type SessionWallet = StarknetWallet & {
+export type ConnectWallet = StarknetWallet & {
     /** Which Outis answers: the extension, or the account.outis.xyz window. */
     readonly kind: "extension" | "window";
     /**
@@ -37,7 +37,7 @@ export type StorageLike = {
     setItem(key: string, value: string): void;
     removeItem(key: string): void;
 };
-export type SessionOptions = {
+export type ConnectOptions = {
     /** The chain the site plays on, in hex: `0x534e5f5345504f4c4941` (SN_SEPOLIA). */
     chainId: string;
     /** Where the window lives: account.outis.xyz, or a local page in development. */
@@ -63,9 +63,9 @@ export declare function findExtension(scope?: object): StarknetWallet | undefine
  * Outis for this site: the extension where it is installed, the account.outis.xyz window otherwise.
  * Throws where `chainId` isn't a chain id.
  */
-export declare function outisWallet(options: SessionOptions): SessionWallet;
-/** The extension's object, as a SessionWallet: everything goes to the extension. */
-export declare function extensionWallet(injected: StarknetWallet): SessionWallet;
+export declare function outisWallet(options: ConnectOptions): ConnectWallet;
+/** The extension's object, as a ConnectWallet: everything goes to the extension. */
+export declare function extensionWallet(injected: StarknetWallet): ConnectWallet;
 /** Outis through the account.outis.xyz window: signs messages for the account it signs in and says how that account is deployed, nothing else. */
-export declare function windowWallet(options: SessionOptions): SessionWallet;
+export declare function windowWallet(options: ConnectOptions): ConnectWallet;
 export {};

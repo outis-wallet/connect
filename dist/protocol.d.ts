@@ -1,5 +1,6 @@
-/** Where the window lives. A local page in development is named in `SessionOptions.signOrigin`. */
+/** Where the window lives. A local page in development is named in `ConnectOptions.signOrigin`. */
 export declare const SIGN_ORIGIN = "https://account.outis.xyz";
+export declare const PROTOCOL_NAME = "connect";
 export declare const PROTOCOL_VERSION = 1;
 /** The size of the window, in CSS pixels. */
 export declare const WINDOW_SIZE: {
@@ -25,7 +26,7 @@ export type TypedDataJson = {
     message: Record<string, unknown>;
 };
 type Envelope = {
-    outis: "sessions";
+    outis: typeof PROTOCOL_NAME;
     v: typeof PROTOCOL_VERSION;
 };
 export type ConnectRequest = Envelope & {
@@ -51,7 +52,7 @@ export type DeploymentRequest = Envelope & {
     chainId: string;
 };
 /** Site → window. */
-export type SessionRequest = ConnectRequest | SignRequest | DeploymentRequest;
+export type WindowRequest = ConnectRequest | SignRequest | DeploymentRequest;
 export type ConnectResult = {
     address: string;
 };
@@ -115,7 +116,7 @@ export declare function chainIdOf(value: unknown): string | undefined;
 /** A message to sign, if `value` is one: the four parts SNIP-12 has, nothing else, plain JSON, not too large. */
 export declare function typedDataOf(value: unknown): TypedDataJson | undefined;
 /** A request, as the window reads one from the site (and the SDK checks one before sending), or null. */
-export declare function parseRequest(value: unknown): SessionRequest | null;
+export declare function parseRequest(value: unknown): WindowRequest | null;
 /** A message from the window, as the SDK reads one, or null. What a result holds is read by `connectResultOf`, `signResultOf` and `deploymentResultOf`. */
 export declare function parseWindowMessage(value: unknown): WindowMessage | null;
 /** The id a message names as an answer, where it reads as one (envelope, kind, id) whatever else it holds. */

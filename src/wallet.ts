@@ -11,7 +11,7 @@ import { SignWindow, type Env } from "./signWindow.js";
 // only: the kinds its list holds for the site, never a transaction. Moving funds needs the extension.
 // It also says how its account is deployed (`wallet_deploymentData`), for the site that pays that.
 
-export const SESSIONS_VERSION = "0.3.1";
+export const CONNECT_VERSION = "0.4.0";
 /** The extension's object, where it puts it: `window.starknet_outis`. */
 export const EXTENSION_GLOBAL = "starknet_outis";
 
@@ -29,7 +29,7 @@ export type StarknetWallet = {
   off(event: WalletEvent, handler: Handler): void;
 };
 
-export type SessionWallet = StarknetWallet & {
+export type ConnectWallet = StarknetWallet & {
   /** Which Outis answers: the extension, or the account.outis.xyz window. */
   readonly kind: "extension" | "window";
   /**
@@ -48,7 +48,7 @@ export type StorageLike = {
   removeItem(key: string): void;
 };
 
-export type SessionOptions = {
+export type ConnectOptions = {
   /** The chain the site plays on, in hex: `0x534e5f5345504f4c4941` (SN_SEPOLIA). */
   chainId: string;
   /** Where the window lives: account.outis.xyz, or a local page in development. */
@@ -99,14 +99,14 @@ export function findExtension(scope: object = globalThis): StarknetWallet | unde
  * Outis for this site: the extension where it is installed, the account.outis.xyz window otherwise.
  * Throws where `chainId` isn't a chain id.
  */
-export function outisWallet(options: SessionOptions): SessionWallet {
+export function outisWallet(options: ConnectOptions): ConnectWallet {
   if (!chainIdOf(options.chainId)) throw new TypeError(`Not a chain id: ${options.chainId}`);
   const extension = options.extension === false ? undefined : findExtension();
   return extension ? extensionWallet(extension) : windowWallet(options);
 }
 
-/** The extension's object, as a SessionWallet: everything goes to the extension. */
-export function extensionWallet(injected: StarknetWallet): SessionWallet {
+/** The extension's object, as a ConnectWallet: everything goes to the extension. */
+export function extensionWallet(injected: StarknetWallet): ConnectWallet {
   return {
     id: injected.id,
     name: injected.name,
@@ -124,14 +124,14 @@ export function extensionWallet(injected: StarknetWallet): SessionWallet {
 const refuse = (payload: ErrorPayload) => Promise.reject(new WalletRequestError(payload));
 
 /** Outis through the account.outis.xyz window: signs messages for the account it signs in and says how that account is deployed, nothing else. */
-export function windowWallet(options: SessionOptions): SessionWallet {
+export function windowWallet(options: ConnectOptions): ConnectWallet {
   const chainId = chainIdOf(options.chainId);
   if (!chainId) throw new TypeError(`Not a chain id: ${options.chainId}`);
   // As the browser writes an origin, which is what answers are compared with: no path, no trailing slash.
   const signOrigin = new URL(options.signOrigin ?? SIGN_ORIGIN).origin;
   const signWindow = new SignWindow({ signOrigin, chainId, holdMs: options.holdMs ?? 30_000, dataHoldMs: options.dataHoldMs }, options.env);
   const storage = options.storage === undefined ? pageStorage() : options.storage;
-  const key = `outis-sessions:${signOrigin}:${chainId}:account`;
+  const key = `outis-connect:${signOrigin}:${chainId}:account`;
   const handlers: Record<WalletEvent, Set<Handler>> = { accountsChanged: new Set(), networkChanged: new Set() };
 
   const emit = (event: WalletEvent, ...args: unknown[]) => {
@@ -277,7 +277,7 @@ export function windowWallet(options: SessionOptions): SessionWallet {
   return {
     id: "outis",
     name: "Outis",
-    version: SESSIONS_VERSION,
+    version: CONNECT_VERSION,
     icon: ICON,
     kind: "window",
     async request(call) {

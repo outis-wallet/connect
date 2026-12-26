@@ -7,8 +7,9 @@
 // opener (`event.source === window.opener`), from an origin on its list (`event.origin`, set by the
 // browser), answers only to that origin, and signs only the kinds of message listed for it. The SDK
 // accepts an answer only from the window it opened, at the sign origin, for an id it is waiting on.
-/** Where the window lives. A local page in development is named in `SessionOptions.signOrigin`. */
+/** Where the window lives. A local page in development is named in `ConnectOptions.signOrigin`. */
 export const SIGN_ORIGIN = "https://account.outis.xyz";
+export const PROTOCOL_NAME = "connect";
 export const PROTOCOL_VERSION = 1;
 /** The size of the window, in CSS pixels. */
 export const WINDOW_SIZE = { width: 400, height: 640 };
@@ -152,7 +153,7 @@ export function typedDataOf(value) {
         return undefined;
     return value;
 }
-const isEnvelope = (value) => isRecord(value) && value.outis === "sessions" && value.v === PROTOCOL_VERSION;
+const isEnvelope = (value) => isRecord(value) && value.outis === PROTOCOL_NAME && value.v === PROTOCOL_VERSION;
 /** A request, as the window reads one from the site (and the SDK checks one before sending), or null. */
 export function parseRequest(value) {
     if (!isEnvelope(value) || value.kind !== "request" || !isId(value.id))
@@ -202,7 +203,7 @@ export function parseWindowMessage(value) {
     if (!hasKeys(value, ["outis", "v", "kind", "id", "error"]))
         return null;
     const error = errorOf(value.error);
-    return error ? { outis: "sessions", v: PROTOCOL_VERSION, kind: "response", id: value.id, error } : null;
+    return error ? { outis: PROTOCOL_NAME, v: PROTOCOL_VERSION, kind: "response", id: value.id, error } : null;
 }
 /** The id a message names as an answer, where it reads as one (envelope, kind, id) whatever else it holds. */
 export function responseIdOf(value) {

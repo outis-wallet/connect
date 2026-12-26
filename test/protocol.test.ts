@@ -21,7 +21,7 @@ const hex = (n: bigint) => `0x${n.toString(16)}`;
 const address = (n: bigint) => `0x${n.toString(16).padStart(64, "0")}`;
 const ID = "ab".repeat(16);
 
-const connect = { outis: "sessions", v: 1, kind: "request", id: ID, method: "connect", chainId: SEPOLIA };
+const connect = { outis: "connect", v: 1, kind: "request", id: ID, method: "connect", chainId: SEPOLIA };
 const sign = { ...connect, method: "signTypedData", account: ALICE, typedData: DELEGATION };
 
 describe("parseRequest", () => {
@@ -45,6 +45,7 @@ describe("parseRequest", () => {
   it("refuses another protocol, version, kind, method or id", () => {
     for (const change of [
       { outis: "extension-request" },
+      { outis: "sessions" },
       { v: 2 },
       { v: "1" },
       { kind: "response" },
@@ -168,7 +169,7 @@ describe("parseRequest", () => {
     }));
     const record = fc.dictionary(key, json, { maxKeys: 4 });
     const request = fc.record({
-      outis: fc.constant("sessions"),
+      outis: fc.constant("connect"),
       v: fc.constant(1),
       kind: fc.constant("request"),
       id: fc.stringMatching(/^[0-9a-f]{32}$/),
@@ -202,10 +203,10 @@ describe("parseRequest", () => {
 });
 
 describe("parseWindowMessage", () => {
-  const response = { outis: "sessions", v: 1, kind: "response", id: ID };
+  const response = { outis: "connect", v: 1, kind: "response", id: ID };
 
   it("reads ready, an answer and a refusal", () => {
-    expect(parseWindowMessage({ outis: "sessions", v: 1, kind: "ready" })).toEqual({ outis: "sessions", v: 1, kind: "ready" });
+    expect(parseWindowMessage({ outis: "connect", v: 1, kind: "ready" })).toEqual({ outis: "connect", v: 1, kind: "ready" });
     expect(parseWindowMessage({ ...response, result: { anything: 1 } })).toEqual({ ...response, result: { anything: 1 } });
     expect(parseWindowMessage({ ...response, error: walletError("USER_REFUSED_OP") })).toEqual({ ...response, error: { code: 113, message: "An error occurred (USER_REFUSED_OP)" } });
     expect(parseWindowMessage({ ...response, error: walletError("UNKNOWN_ERROR", "why") })).toEqual({ ...response, error: { code: 163, message: "An error occurred (UNKNOWN_ERROR)", data: "why" } });
@@ -215,8 +216,8 @@ describe("parseWindowMessage", () => {
     for (const message of [
       null,
       "ready",
-      { outis: "sessions", v: 1, kind: "ready", id: ID },
-      { outis: "sessions", v: 2, kind: "ready" },
+      { outis: "connect", v: 1, kind: "ready", id: ID },
+      { outis: "connect", v: 2, kind: "ready" },
       { outis: "extension-response", v: 1, kind: "ready" },
       { ...response },
       { ...response, result: 1, error: walletError("USER_REFUSED_OP") },

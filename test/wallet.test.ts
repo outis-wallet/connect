@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WalletRequestError } from "../src/errors";
-import { EXTENSION_GLOBAL, ICON, SESSIONS_VERSION, findExtension, outisWallet, windowWallet, type StarknetWallet, type StorageLike } from "../src/wallet";
+import { EXTENSION_GLOBAL, ICON, CONNECT_VERSION, findExtension, outisWallet, windowWallet, type StarknetWallet, type StorageLike } from "../src/wallet";
 import { ALICE, BOB, DELEGATION, SEPOLIA, fakePage, settle, track } from "./fakes";
 
 class MemoryStorage implements StorageLike {
@@ -129,11 +129,35 @@ describe("outisWallet", () => {
 
   it("names its package's version", () => {
     const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-    expect(SESSIONS_VERSION).toBe(pkg.version);
+    expect(pkg.name).toBe("@outis/connect");
+    expect(CONNECT_VERSION).toBe(pkg.version);
   });
 });
 
 describe("windowWallet", () => {
+  it("ignores an account and popup messages from before Connect", async () => {
+    const storage = new MemoryStorage();
+    const origin = "https://account.outis.xyz";
+    storage.setItem(`outis-sessions:${origin}:${SEPOLIA}:account`, ALICE);
+    const { wallet, page } = setup({ storage });
+    await expect(wallet.request({ type: "wallet_requestAccounts", params: { silent_mode: true } })).resolves.toEqual([]);
+    await expect(wallet.request({ type: "wallet_getPermissions" })).resolves.toEqual([]);
+    await expect(wallet.request({ type: "wallet_deploymentData" })).rejects.toMatchObject({ code: 116 });
+    expect(page.popups).toHaveLength(0);
+
+    const connecting = wallet.request({ type: "wallet_requestAccounts" });
+    const popup = page.popup();
+    page.deliver(popup, origin, { outis: "sessions", v: 1, kind: "ready" });
+    expect(popup.requests()).toHaveLength(0);
+    page.ready(popup);
+    const { id } = popup.requests()[0]!;
+    page.deliver(popup, origin, { outis: "sessions", v: 1, kind: "response", id, result: { address: ALICE } });
+    page.answer(popup, id, { address: BOB });
+    await expect(connecting).resolves.toEqual([BOB]);
+    expect(storage.getItem(`outis-connect:${origin}:${SEPOLIA}:account`)).toBe(BOB);
+    wallet.forget();
+  });
+
   it("answers what it knows without a window", async () => {
     const { wallet, page } = setup();
     await expect(wallet.request({ type: "wallet_requestChainId" })).resolves.toBe(SEPOLIA);
@@ -335,7 +359,7 @@ describe("windowWallet", () => {
     await expect(kept.wallet.request({ type: "wallet_requestAccounts", params: { silent_mode: true } })).resolves.toEqual([ALICE]);
     const planted = new MemoryStorage();
     const { wallet } = setup({ storage: planted });
-    planted.setItem(`outis-sessions:https://account.outis.xyz:${SEPOLIA}:account`, "0xA11CE");
+    planted.setItem(`outis-connect:https://account.outis.xyz:${SEPOLIA}:account`, "0xA11CE");
     await expect(wallet.request({ type: "wallet_requestAccounts", params: { silent_mode: true } })).resolves.toEqual([]);
   });
 

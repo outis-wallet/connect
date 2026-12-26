@@ -1,6 +1,7 @@
 import { WalletRequestError } from "./errors.js";
 import {
   WINDOW_SIZE,
+  PROTOCOL_NAME,
   PROTOCOL_VERSION,
   connectResultOf,
   deploymentResultOf,
@@ -12,7 +13,7 @@ import {
   windowUrl,
   type ConnectResult,
   type DeploymentResult,
-  type SessionRequest,
+  type WindowRequest,
   type SignResult,
   type TypedDataJson,
 } from "./protocol.js";
@@ -99,7 +100,7 @@ export const DATA_HOLD_MS = 3_000;
 export const ANSWER_WITHIN_MS = 10_000;
 
 type Pending = {
-  request: SessionRequest;
+  request: WindowRequest;
   /** For a request the window answers by itself: how long it has, and the clock once it runs. */
   withinMs?: number;
   timer?: ReturnType<typeof setTimeout>;
@@ -209,7 +210,7 @@ export class SignWindow {
 
   #request<T>(fields: Record<string, unknown>, after: Pending["after"], read: (result: unknown) => T | undefined, withinMs?: number): Promise<T> {
     const env = this.#environment();
-    const request = parseRequest({ outis: "sessions", v: PROTOCOL_VERSION, kind: "request", id: env.randomId(), chainId: this.#options.chainId, ...fields });
+    const request = parseRequest({ outis: PROTOCOL_NAME, v: PROTOCOL_VERSION, kind: "request", id: env.randomId(), chainId: this.#options.chainId, ...fields });
     if (!request || this.#pending.has(request.id)) {
       return Promise.reject(new WalletRequestError(walletError("INVALID_REQUEST_PAYLOAD", "Outis can't send this request to its window")));
     }

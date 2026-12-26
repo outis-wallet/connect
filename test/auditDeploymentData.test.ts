@@ -45,12 +45,12 @@ describe("deployment data audit regressions", () => {
     wallet.forget();
   });
 
-  it("F2: refuses deploymentData against the v0.1.0 window instead of waiting forever", async () => {
+  it("F2: refuses deploymentData against a window with only the v0.1.0 methods instead of waiting forever", async () => {
     const page = fakePage();
     const wallet = windowWallet({ chainId: SEPOLIA, env: page.env, storage: null });
     const connected = wallet.request({ type: "wallet_requestAccounts" });
     const popup = page.popup();
-    page.ready(popup); // the exact ready envelope the old window sends
+    page.ready(popup);
     const connect = oldParseRequest(popup.requests()[0]);
     expect(connect?.method).toBe("connect");
     page.answer(popup, connect!.id, { address: ALICE });
